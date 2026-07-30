@@ -1,0 +1,75 @@
+groups:
+  - name: rankflow_alerts
+    interval: 30s
+    rules:
+      - alert: HighErrorRate
+        expr: rate(events_rejected_total[5m]) / (rate(events_received_total[5m]) + 1) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High event rejection rate ({{ $value | humanizePercentage }})"
+          description: "More than 10% of events are being rejected over the last 5 minutes."
+
+      - alert: HighDuplicateRate
+        expr: rate(events_duplicate_total[5m]) / (rate(events_received_total[5m]) + 1) > 0.2
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High duplicate event rate ({{ $value | humanizePercentage }})"
+          description: "More than 20% of received events are duplicates."
+
+      - alert: ConsumerLagHigh
+        expr: consumer_lag > 1000
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Consumer lag is {{ $value }} messages"
+          description: "Event consumer is falling behind by more than 1,000 messages."
+
+      - alert: KafkaProduceLatencyHigh
+        expr: histogram_quantile(0.95, rate(kafka_produce_duration_ms_bucket[5m])) > 500
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Kafka produce latency (P95: {{ $value }}ms)"
+          description: "95th percentile Kafka produce latency exceeds 500ms."
+
+      - alert: LowCacheHitRate
+        expr: rate(rankflow_cache_hits_total[5m]) / (rate(rankflow_cache_requests_total[5m]) + 1) < 0.5
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low cache hit rate ({{ $value | humanizePercentage }})"
+          description: "Cache hit rate for {{ $labels.cache }} is below 50%."
+
+      - alert: ServiceDown
+        expr: up == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "{{ $labels.job }} has been unreachable for 30 seconds."
+
+      - alert: NoEventsReceived
+        expr: rate(events_received_total[5m]) == 0
+        for: 5m
+        labels:
+          severity: info
+        annotations:
+          summary: "No events received in 5 minutes"
+          description: "The ingestion API has not received any events in the last 5 minutes."
+
+      - alert: HighRecommendationLatency
+        expr: histogram_quantile(0.95, rate(recommendation_duration_ms_bucket[5m])) > 500
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High recommendation latency (P95: {{ $value }}ms)"
+          description: "95th percentile recommendation latency exceeds 500ms."

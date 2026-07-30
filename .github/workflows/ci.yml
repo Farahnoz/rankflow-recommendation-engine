@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  DOTNET_VERSION: "8.0.x"
+  PYTHON_VERSION: "3.12"
+
+jobs:
+  dotnet-format:
+    name: .NET Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet format apps/ingestion-api/RankFlow.Ingestion.Api.csproj --verify-no-changes
+
+  dotnet-build:
+    name: .NET Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet restore apps/ingestion-api/RankFlow.Ingestion.Api.csproj
+      - run: dotnet build apps/ingestion-api/RankFlow.Ingestion.Api.csproj --no-restore
+
+  dotnet-test:
+    name: .NET Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+      - run: dotnet test apps/ingestion-api/tests/RankFlow.Ingestion.Api.Tests.csproj
+
+  python-format:
+    name: Python Formatting
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install ruff
+      - run: ruff format --check services/event-consumer/ services/feature-pipeline/ apps/ranking-api/
+
+  python-lint:
+    name: Python Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install ruff
+      - run: ruff check services/event-consumer/ services/feature-pipeline/ apps/ranking-api/
+
+  python-test-consumer:
+    name: Consumer Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r services/event-consumer/requirements.txt
+      - run: pip install -r services/event-consumer/requirements-dev.txt
+      - run: pip install -e packages/shared-python/
+      - run: pytest services/event-consumer/tests/ -v
+
+  python-test-features:
+    name: Feature Pipeline Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r services/feature-pipeline/requirements.txt
+      - run: pip install -r services/feature-pipeline/requirements-dev.txt
+      - run: PYTHONPATH=services/feature-pipeline pytest services/feature-pipeline/tests/ -v
+
+  python-test-ranking:
+    name: Ranking API Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r apps/ranking-api/requirements.txt
+      - run: pip install -r apps/ranking-api/requirements-dev.txt
+      - run: PYTHONPATH=apps/ranking-api pytest apps/ranking-api/tests/ -v
+
+  docker-compose-validate:
+    name: Docker Compose Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config

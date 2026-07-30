@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package rankflow.events.v1;
+
+option csharp_namespace = "RankFlow.Contracts.Events.V1";
+
+message BehavioralEvent {
+  string event_id = 1;
+  string schema_version = 2;
+  string event_type = 3;
+  string occurred_at = 4;
+  string received_at = 5;
+  optional string user_id = 6;
+  optional string anonymous_id = 7;
+  optional string session_id = 8;
+  optional string item_id = 9;
+  string source = 10;
+  map<string, string> metadata = 11;
+  optional string correlation_id = 12;
+}
+
+message EventResponse {
+  string event_id = 1;
+  bool accepted = 2;
+  bool duplicate = 3;
+  string message = 4;
+}
+
+message EventBatch {
+  repeated BehavioralEvent events = 1;
+}

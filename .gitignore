@@ -1,0 +1,59 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.log
+*.svg
+*.dotcover
+*.ncrunchproject
+*.ncrunchsolution
+*.DotSettings.user
+.vs/
+**/appsettings.Development.json
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+*.egg
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Infrastructure
+data/
+pgdata/
+redis-data/
+
+# IDE
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+.vscode/
+
+# Environment
+.env
+!.env.example
+
+# Generated
+packages/contracts/gen/
+
+# Models
+*.pkl
+*.joblib
+*.onnx
+
+# Generated benchmark data
+benchmarks/*.json
+benchmarks/*.csv
+
+# Node
+node_modules/
