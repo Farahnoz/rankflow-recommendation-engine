@@ -1,14 +1,13 @@
 import math
 
 import pytest
-
 from src.metrics import (
-    precision_at_k,
-    recall_at_k,
+    average_metric,
     dcg_at_k,
     idcg_at_k,
     ndcg_at_k,
-    average_metric,
+    precision_at_k,
+    recall_at_k,
 )
 
 

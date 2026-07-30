@@ -1,7 +1,6 @@
 from unittest.mock import AsyncMock
 
 import pytest
-
 from src.pipeline import EVENT_WEIGHT_MAP, TRACKED_EVENTS
 
 

@@ -1,7 +1,6 @@
 import random
 
-
-from src.baselines import RandomBaseline, PopularityBaseline
+from src.baselines import PopularityBaseline, RandomBaseline
 
 
 class TestRandomBaseline:

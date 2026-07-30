@@ -1,12 +1,11 @@
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-
 from src.popularity import (
-    PopularityService,
     CACHE_TTL,
-    FEATURE_CACHE_TTL,
     FEATURE_CACHE_PREFIX,
+    FEATURE_CACHE_TTL,
+    PopularityService,
 )
 
 
@@ -172,12 +171,8 @@ async def test_save_item_feature_to_cache():
 
     features = {"view_count": 10, "favorite_count": 2}
     await service._save_item_feature_to_cache("veh_1", features)
-    mock_redis.hset.assert_called_once_with(
-        f"{FEATURE_CACHE_PREFIX}veh_1", mapping=features
-    )
-    mock_redis.expire.assert_called_once_with(
-        f"{FEATURE_CACHE_PREFIX}veh_1", FEATURE_CACHE_TTL
-    )
+    mock_redis.hset.assert_called_once_with(f"{FEATURE_CACHE_PREFIX}veh_1", mapping=features)
+    mock_redis.expire.assert_called_once_with(f"{FEATURE_CACHE_PREFIX}veh_1", FEATURE_CACHE_TTL)
 
 
 @pytest.mark.asyncio

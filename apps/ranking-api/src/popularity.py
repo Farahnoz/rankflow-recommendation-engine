@@ -13,7 +13,7 @@ import redis.asyncio as aioredis
 import structlog
 from prometheus_client import Counter
 from sqlalchemy import text
-from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 
 from src.resilience import (
     call_with_circuit_breaker,
@@ -197,9 +197,7 @@ class PopularityService:
 
         return items
 
-    async def _load_item_feature_from_cache(
-        self, item_id: str
-    ) -> Optional[dict[str, Any]]:
+    async def _load_item_feature_from_cache(self, item_id: str) -> Optional[dict[str, Any]]:
         cache_requests.labels(service="ranking-api", cache="item_features").inc()
         if not self._redis:
             cache_misses.labels(service="ranking-api", cache="item_features").inc()
@@ -233,15 +231,11 @@ class PopularityService:
                 cache_hits.labels(service="ranking-api", cache="item_features").inc()
                 return result
         except Exception as e:
-            logger.warning(
-                "item_feature_cache_read_failed", item_id=item_id, error=str(e)
-            )
+            logger.warning("item_feature_cache_read_failed", item_id=item_id, error=str(e))
         cache_misses.labels(service="ranking-api", cache="item_features").inc()
         return None
 
-    async def _load_item_feature_from_db(
-        self, item_id: str
-    ) -> Optional[dict[str, Any]]:
+    async def _load_item_feature_from_db(self, item_id: str) -> Optional[dict[str, Any]]:
         async def _query():
             async with self._session_factory() as session:
                 result = await session.execute(
@@ -317,9 +311,7 @@ class PopularityService:
             )
         return features
 
-    async def get_item_features_batch(
-        self, item_ids: list[str]
-    ) -> dict[str, dict[str, Any]]:
+    async def get_item_features_batch(self, item_ids: list[str]) -> dict[str, dict[str, Any]]:
         result: dict[str, dict[str, Any]] = {}
         uncached: list[str] = []
 

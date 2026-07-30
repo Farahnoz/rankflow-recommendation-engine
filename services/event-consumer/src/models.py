@@ -1,13 +1,14 @@
 from datetime import datetime
+
 from sqlalchemy import (
+    BigInteger,
     Column,
-    String,
     DateTime,
     Integer,
-    BigInteger,
+    String,
     Text,
 )
-from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase
 
 

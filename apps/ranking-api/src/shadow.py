@@ -61,9 +61,7 @@ class ShadowEvaluator:
         self._shadow_configs: list[dict[str, Any]] = []
         self._traffic_fraction: float = 1.0
         self._should_sample: Callable[[float], bool] = default_should_sample
-        self._recent_comparisons: deque[ShadowComparison] = deque(
-            maxlen=max_recent_comparisons
-        )
+        self._recent_comparisons: deque[ShadowComparison] = deque(maxlen=max_recent_comparisons)
         self._persist_callback: Optional[Callable[[ShadowComparison], Any]] = None
 
     def configure(
@@ -108,9 +106,7 @@ class ShadowEvaluator:
             latency = time.monotonic() - t0
 
             shadow_latency.labels(shadow_model=name).observe(latency)
-            shadow_requests.labels(
-                shadow_model=name, primary_model=self._primary_model_name
-            ).inc()
+            shadow_requests.labels(shadow_model=name, primary_model=self._primary_model_name).inc()
 
             overlap = set(primary_items) & set(shadow_items)
             cmp = ShadowComparison(
@@ -119,9 +115,7 @@ class ShadowEvaluator:
                 primary_items=primary_items,
                 shadow_items=shadow_items,
                 overlap_count=len(overlap),
-                overlap_at_1=(
-                    len(primary_items) > 0 and primary_items[0] == shadow_items[0]
-                ),
+                overlap_at_1=(len(primary_items) > 0 and primary_items[0] == shadow_items[0]),
                 latency_seconds=latency,
             )
 
@@ -177,9 +171,7 @@ class ShadowEvaluator:
         avg_overlap = sum(c.overlap_count for c in comparisons) / total
         avg_latency = sum(c.latency_seconds for c in comparisons) / total
         overlap_at_1_count = sum(1 for c in comparisons if c.overlap_at_1)
-        total_divergence = sum(
-            1 for c in comparisons if c.overlap_count < len(c.primary_items)
-        )
+        total_divergence = sum(1 for c in comparisons if c.overlap_count < len(c.primary_items))
 
         return {
             "total_evaluations": total,

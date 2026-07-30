@@ -1,19 +1,16 @@
 from datetime import datetime, timezone
 
 import pytest
-
 from src.split import (
     Event,
-    temporal_split_by_ratio,
-    temporal_split_by_date,
-    extract_user_interactions,
     extract_unique_items,
+    extract_user_interactions,
+    temporal_split_by_date,
+    temporal_split_by_ratio,
 )
 
 
-def _make_event(
-    user_id: str, item_id: str, days_offset: int, event_type: str = "item_view"
-):
+def _make_event(user_id: str, item_id: str, days_offset: int, event_type: str = "item_view"):
     ts = datetime(2026, 7, 1, tzinfo=timezone.utc).replace(day=1 + days_offset)
     return Event(user_id=user_id, item_id=item_id, event_type=event_type, timestamp=ts)
 
@@ -51,12 +48,8 @@ class TestTemporalSplitByRatio:
         split = temporal_split_by_ratio(events, test_ratio=0.3)
         train_times = [e.timestamp for e in split.train_events]
         test_times = [e.timestamp for e in split.test_events]
-        assert all(
-            train_times[i] <= train_times[i + 1] for i in range(len(train_times) - 1)
-        )
-        assert all(
-            test_times[i] <= test_times[i + 1] for i in range(len(test_times) - 1)
-        )
+        assert all(train_times[i] <= train_times[i + 1] for i in range(len(train_times) - 1))
+        assert all(test_times[i] <= test_times[i + 1] for i in range(len(test_times) - 1))
 
     def test_single_event_uses_all_as_train(self):
         events = [_make_event("u1", "i1", 0)]

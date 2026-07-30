@@ -1,7 +1,6 @@
 import json
 
-
-from src.report import generate_summary, generate_json_report, format_metric
+from src.report import format_metric, generate_json_report, generate_summary
 
 
 class TestFormatMetric:
@@ -18,12 +17,8 @@ class TestFormatMetric:
 class TestGenerateSummary:
     def test_contains_model_names(self):
         results = {
-            "random": {
-                5: {"precision": 0.1, "recall": 0.2, "ndcg": 0.15, "user_count": 10}
-            },
-            "popularity": {
-                5: {"precision": 0.3, "recall": 0.4, "ndcg": 0.35, "user_count": 10}
-            },
+            "random": {5: {"precision": 0.1, "recall": 0.2, "ndcg": 0.15, "user_count": 10}},
+            "popularity": {5: {"precision": 0.3, "recall": 0.4, "ndcg": 0.35, "user_count": 10}},
         }
         summary = generate_summary(results, cutoff_date="2026-07-01")
         assert "random" in summary
@@ -33,9 +28,7 @@ class TestGenerateSummary:
 
     def test_includes_metrics_in_output(self):
         results = {
-            "test": {
-                1: {"precision": 0.5, "recall": 0.5, "ndcg": 1.0, "user_count": 5}
-            },
+            "test": {1: {"precision": 0.5, "recall": 0.5, "ndcg": 1.0, "user_count": 5}},
         }
         summary = generate_summary(results)
         assert "0.5000" in summary
@@ -50,9 +43,7 @@ class TestGenerateSummary:
 class TestGenerateJsonReport:
     def test_includes_expected_keys(self):
         results = {
-            "random": {
-                5: {"precision": 0.1, "recall": 0.2, "ndcg": 0.15, "user_count": 10}
-            },
+            "random": {5: {"precision": 0.1, "recall": 0.2, "ndcg": 0.15, "user_count": 10}},
         }
         report_json = generate_json_report(results, cutoff_date="2026-07-01")
         report = json.loads(report_json)
@@ -81,8 +72,6 @@ class TestGenerateJsonReport:
         assert report["models"] == {}
 
     def test_includes_config(self):
-        results = {
-            "m": {1: {"precision": 0.0, "recall": 0.0, "ndcg": 0.0, "user_count": 0}}
-        }
+        results = {"m": {1: {"precision": 0.0, "recall": 0.0, "ndcg": 0.0, "user_count": 0}}}
         report = json.loads(generate_json_report(results, config={"test_ratio": 0.2}))
         assert report["config"]["test_ratio"] == 0.2

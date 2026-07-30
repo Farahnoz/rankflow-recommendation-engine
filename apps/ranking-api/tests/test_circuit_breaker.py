@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import pytest
-
 from src.circuit_breaker import CircuitBreaker, CircuitBreakerOpenError, CircuitState
 
 

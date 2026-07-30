@@ -1,12 +1,11 @@
 from datetime import datetime, timezone
 
 import pytest
-
-from src.split import Event
 from src.models.base import TrainableRecommender
-from src.models.logistic import LogisticRecommender
-from src.models.gbdt import GBDTRecommender
 from src.models.collaborative import SVDRecommender
+from src.models.gbdt import GBDTRecommender
+from src.models.logistic import LogisticRecommender
+from src.split import Event
 
 
 def _event(user_id, item_id, event_type="item_view", day_offset=0):

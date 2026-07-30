@@ -1,11 +1,10 @@
 from unittest.mock import AsyncMock
 
 import pytest
-
 from src.pipeline import (
-    write_item_features_to_redis,
     FEATURE_CACHE_PREFIX,
     FEATURE_CACHE_TTL,
+    write_item_features_to_redis,
 )
 
 
@@ -73,9 +72,7 @@ class TestWriteItemFeaturesToRedis:
         ]
 
         await write_item_features_to_redis(mock_redis, scored_items)
-        mock_redis.expire.assert_called_once_with(
-            f"{FEATURE_CACHE_PREFIX}veh_1", FEATURE_CACHE_TTL
-        )
+        mock_redis.expire.assert_called_once_with(f"{FEATURE_CACHE_PREFIX}veh_1", FEATURE_CACHE_TTL)
 
     @pytest.mark.asyncio
     async def test_empty_items_does_not_call_redis(self):

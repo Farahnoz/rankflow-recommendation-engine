@@ -16,7 +16,6 @@ from sklearn.preprocessing import StandardScaler
 
 from src.split import Event
 
-
 UserFeatureVector = dict[str, float]
 ItemFeatureVector = dict[str, float]
 
@@ -32,10 +31,7 @@ def build_user_features(
 
     for event in train_events:
         user_counts[event.user_id][event.event_type] += 1
-        if (
-            event.user_id not in user_last_seen
-            or event.timestamp > user_last_seen[event.user_id]
-        ):
+        if event.user_id not in user_last_seen or event.timestamp > user_last_seen[event.user_id]:
             user_last_seen[event.user_id] = event.timestamp
 
     features: dict[str, UserFeatureVector] = {}
@@ -69,10 +65,7 @@ def build_item_features(
 
     for event in train_events:
         item_counts[event.item_id][event.event_type] += 1
-        if (
-            event.item_id not in item_last_seen
-            or event.timestamp > item_last_seen[event.item_id]
-        ):
+        if event.item_id not in item_last_seen or event.timestamp > item_last_seen[event.item_id]:
             item_last_seen[event.item_id] = event.timestamp
 
     features: dict[str, ItemFeatureVector] = {}

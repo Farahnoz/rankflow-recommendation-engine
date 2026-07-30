@@ -16,7 +16,6 @@ import asyncio
 import json
 import os
 import sys
-from datetime import datetime, timezone
 from typing import Any
 
 import structlog
@@ -30,9 +29,7 @@ DB_CONNECTION = os.environ.get(
     "POSTGRES_CONNECTION_STRING",
     "postgresql+asyncpg://postgres:postgres@localhost:5432/rankflow",
 )
-KAFKA_BOOTSTRAP_SERVERS = os.environ.get(
-    "KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"
-)
+KAFKA_BOOTSTRAP_SERVERS = os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092")
 KAFKA_TOPIC = os.environ.get("KAFKA_TOPIC", "rankflow.events.v1")
 
 
@@ -133,9 +130,7 @@ async def reprocess(
         pool_size=1,
         connect_args={"server_settings": {"statement_timeout": "30000"}},
     )
-    session_factory = async_sessionmaker(
-        engine, class_=AsyncSession, expire_on_commit=False
-    )
+    session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
     producer = _build_producer()
 
     async with session_factory() as session:

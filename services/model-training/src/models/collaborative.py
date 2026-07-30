@@ -75,12 +75,10 @@ class SVDRecommender(TrainableRecommender):
         user_means = np.mean(matrix, axis=1)
         item_means = np.mean(matrix, axis=0)
         self._user_biases = {
-            u: float(user_means[i]) - self._global_mean
-            for u, i in self._user_index.items()
+            u: float(user_means[i]) - self._global_mean for u, i in self._user_index.items()
         }
         self._item_biases = {
-            i: float(item_means[j]) - self._global_mean
-            for i, j in self._item_index.items()
+            i: float(item_means[j]) - self._global_mean for i, j in self._item_index.items()
         }
 
         n_components = min(self._n_factors, min(n_users, n_items) - 1)
@@ -101,11 +99,7 @@ class SVDRecommender(TrainableRecommender):
         user_id: str,
         item_id: str,
     ) -> float:
-        if (
-            self._model is None
-            or self._user_matrix is None
-            or self._item_matrix is None
-        ):
+        if self._model is None or self._user_matrix is None or self._item_matrix is None:
             return 0.0
 
         if user_id not in self._user_index or item_id not in self._item_index:

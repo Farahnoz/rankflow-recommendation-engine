@@ -31,9 +31,7 @@ def generate_summary(
         lines.append(f"Model: {model_name}")
         lines.append("-" * 40)
 
-        header = (
-            f"{'K':>5} {'Precision@K':>12} {'Recall@K':>12} {'NDCG@K':>12} {'Users':>8}"
-        )
+        header = f"{'K':>5} {'Precision@K':>12} {'Recall@K':>12} {'NDCG@K':>12} {'Users':>8}"
         lines.append(header)
         lines.append("-" * len(header))
 

@@ -11,8 +11,8 @@ import numpy as np
 
 from src.features import (
     FeatureEncoder,
-    build_user_features,
     build_item_features,
+    build_user_features,
     build_user_item_pair_features,
 )
 from src.split import Event
@@ -52,9 +52,7 @@ class TrainableRecommender(ABC):
         item_ids: Sequence[str],
     ) -> np.ndarray:
         vectors = [
-            build_user_item_pair_features(
-                user_id, item_id, self.user_features, self.item_features
-            )
+            build_user_item_pair_features(user_id, item_id, self.user_features, self.item_features)
             for item_id in item_ids
         ]
         return np.array(vectors, dtype=np.float64)

@@ -1,11 +1,10 @@
 from datetime import datetime, timezone
 
-
 from src.features import (
-    build_user_features,
-    build_item_features,
-    build_user_item_pair_features,
     FEATURE_NAMES,
+    build_item_features,
+    build_user_features,
+    build_user_item_pair_features,
 )
 from src.split import Event
 
@@ -72,9 +71,7 @@ class TestBuildItemFeatures:
 
     def test_popularity_score_included(self):
         events = [_event("u1", "i1", "item_view")]
-        features = build_item_features(
-            events, item_scores={"i1": 42.0}, reference_time=REF_TIME
-        )
+        features = build_item_features(events, item_scores={"i1": 42.0}, reference_time=REF_TIME)
         assert features["i1"]["popularity_score"] == 42.0
 
     def test_missing_popularity_defaults_to_zero(self):

@@ -7,12 +7,13 @@ M7: Model registry, shadow deployment, A/B metrics.
 """
 
 import json
+import os
 import time
 from contextlib import asynccontextmanager
 from typing import Any, Optional
 
 from fastapi import FastAPI, HTTPException, Path, Query
-from prometheus_client import generate_latest, CONTENT_TYPE_LATEST
+from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from pydantic import BaseModel
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
@@ -21,8 +22,6 @@ from starlette.responses import Response
 from src.model_loader import ModelLoader
 from src.popularity import PopularityService
 from src.shadow import ShadowComparison, ShadowEvaluator
-
-import os
 
 DB_CONNECTION = os.getenv(
     "RANKING_DB_CONNECTION",
@@ -77,9 +76,7 @@ async def _persist_shadow_comparison(cmp: ShadowComparison):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global _popularity_service, _model_loader, _shadow_evaluator, _db_engine
-    _db_engine = create_async_engine(
-        DB_CONNECTION, echo=False, pool_size=1, max_overflow=2
-    )
+    _db_engine = create_async_engine(DB_CONNECTION, echo=False, pool_size=1, max_overflow=2)
     _popularity_service = PopularityService(DB_CONNECTION, REDIS_CONNECTION)
     _model_loader = ModelLoader(DB_CONNECTION)
     await _model_loader.initialize()
@@ -199,19 +196,13 @@ async def metrics():
 async def get_popular(
     limit: int = Query(default=10, ge=1, le=100, description="Number of items"),
     skip_cache: bool = Query(default=False, description="Bypass Redis cache"),
-    user_id: Optional[str] = Query(
-        default=None, description="User ID for personalized shadow"
-    ),
+    user_id: Optional[str] = Query(default=None, description="User ID for personalized shadow"),
 ):
     if _popularity_service is None:
-        raise HTTPException(
-            status_code=503, detail="Popularity service not initialized"
-        )
+        raise HTTPException(status_code=503, detail="Popularity service not initialized")
 
     try:
-        items = await _popularity_service.get_popular_items(
-            limit=limit, skip_cache=skip_cache
-        )
+        items = await _popularity_service.get_popular_items(limit=limit, skip_cache=skip_cache)
     except Exception as e:
         raise HTTPException(
             status_code=503,
@@ -246,9 +237,7 @@ async def get_item_features(
     item_id: str = Path(..., description="Item identifier"),
 ):
     if _popularity_service is None:
-        raise HTTPException(
-            status_code=503, detail="Popularity service not initialized"
-        )
+        raise HTTPException(status_code=503, detail="Popularity service not initialized")
 
     try:
         features = await _popularity_service.get_item_features(item_id)
@@ -364,9 +353,7 @@ async def activate_model_version(
     response_model=DetailedEvaluationMetricsResponse,
 )
 async def get_evaluation_metrics(
-    shadow_model: Optional[str] = Query(
-        default=None, description="Filter by shadow model name"
-    ),
+    shadow_model: Optional[str] = Query(default=None, description="Filter by shadow model name"),
 ):
     if _shadow_evaluator is None:
         raise HTTPException(status_code=503, detail="Shadow evaluator not initialized")
@@ -402,18 +389,12 @@ async def get_evaluation_metrics(
     response_model=list[ShadowComparisonResponse],
 )
 async def get_recent_comparisons(
-    limit: int = Query(
-        default=20, ge=1, le=200, description="Number of recent comparisons"
-    ),
-    shadow_model: Optional[str] = Query(
-        default=None, description="Filter by shadow model name"
-    ),
+    limit: int = Query(default=20, ge=1, le=200, description="Number of recent comparisons"),
+    shadow_model: Optional[str] = Query(default=None, description="Filter by shadow model name"),
 ):
     if _shadow_evaluator is None:
         raise HTTPException(status_code=503, detail="Shadow evaluator not initialized")
-    comparisons = _shadow_evaluator.get_recent_comparisons(
-        limit=limit, shadow_model=shadow_model
-    )
+    comparisons = _shadow_evaluator.get_recent_comparisons(limit=limit, shadow_model=shadow_model)
     return [
         ShadowComparisonResponse(
             primary_model=c.primary_model,

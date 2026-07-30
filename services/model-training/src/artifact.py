@@ -13,7 +13,6 @@ from datetime import datetime, timezone
 
 from src.models.base import TrainableRecommender
 
-
 ARTIFACTS_DIR = os.path.join(
     os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
     "artifacts",

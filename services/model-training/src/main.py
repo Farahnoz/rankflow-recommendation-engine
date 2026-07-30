@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import (
     create_async_engine,
 )
 
-from src.artifact import save_artifact, generate_version_tag
+from src.artifact import generate_version_tag, save_artifact
 from src.baselines import PopularityBaseline, RandomBaseline
 from src.evaluation import K_VALUES, evaluate_multiple
 from src.models.collaborative import SVDRecommender
@@ -129,9 +129,7 @@ async def _save_model_to_registry(
                 "recall": v.get("recall"),
                 "ndcg": v.get("ndcg"),
             }
-        await registry.save_version(
-            model_id, version_tag, artifact_file, metrics=v_metrics
-        )
+        await registry.save_version(model_id, version_tag, artifact_file, metrics=v_metrics)
         logger.info(
             "model_saved_to_registry",
             model_name=model_name,
@@ -328,9 +326,7 @@ def _save_models_to_registry(recommenders: dict, results: dict):
                 )
             )
         except Exception as e:
-            logger.warning(
-                "model_registry_save_failed", model_name=model_name, error=str(e)
-            )
+            logger.warning("model_registry_save_failed", model_name=model_name, error=str(e))
 
 
 def main():

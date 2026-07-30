@@ -142,12 +142,8 @@ class EventConsumer:
                 event_id=event_id,
                 schema_version=event.get("schema_version", "1.0"),
                 event_type=event.get("event_type", "unknown"),
-                occurred_at=datetime.fromisoformat(
-                    event["occurred_at"].replace("Z", "+00:00")
-                ),
-                received_at=datetime.fromisoformat(
-                    event["received_at"].replace("Z", "+00:00")
-                ),
+                occurred_at=datetime.fromisoformat(event["occurred_at"].replace("Z", "+00:00")),
+                received_at=datetime.fromisoformat(event["received_at"].replace("Z", "+00:00")),
                 user_id=event.get("user_id"),
                 anonymous_id=event.get("anonymous_id"),
                 session_id=event.get("session_id"),
@@ -213,9 +209,7 @@ class EventConsumer:
         for attempt in range(settings.consumer_max_retries + 1):
             try:
                 async with async_session_factory() as session:
-                    return await self.process_event(
-                        session, message_value, partition, offset
-                    )
+                    return await self.process_event(session, message_value, partition, offset)
             except Exception as e:
                 last_error = e
                 if attempt < settings.consumer_max_retries:
@@ -377,9 +371,7 @@ class EventConsumer:
             return
 
         for partition, offset in self._pending_offsets.items():
-            self.consumer.commit(
-                offsets=[TopicPartition(settings.kafka_topic, partition, offset)]
-            )
+            self.consumer.commit(offsets=[TopicPartition(settings.kafka_topic, partition, offset)])
             await self._save_offset(partition, offset)
 
         self._pending_offsets.clear()

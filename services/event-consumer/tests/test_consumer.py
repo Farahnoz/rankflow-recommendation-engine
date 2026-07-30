@@ -1,9 +1,9 @@
 import json
-import pytest
 from unittest.mock import AsyncMock, MagicMock
 
-from src.consumer import EventConsumer
+import pytest
 from src.config import compute_backoff
+from src.consumer import EventConsumer
 
 
 @pytest.fixture

@@ -8,8 +8,7 @@ from __future__ import annotations
 
 from typing import Optional, Protocol, Sequence
 
-from src.metrics import precision_at_k, recall_at_k, ndcg_at_k
-
+from src.metrics import ndcg_at_k, precision_at_k, recall_at_k
 
 K_VALUES = [1, 5, 10]
 
@@ -44,9 +43,7 @@ def evaluate_recommender(
             continue
 
         usable_items = [
-            item
-            for item in all_item_ids
-            if item not in user_train_interactions.get(user_id, set())
+            item for item in all_item_ids if item not in user_train_interactions.get(user_id, set())
         ]
         if not usable_items:
             continue

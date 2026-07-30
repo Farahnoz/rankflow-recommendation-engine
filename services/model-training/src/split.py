@@ -72,10 +72,7 @@ def extract_user_interactions(
 ) -> dict[str, set[str]]:
     result: dict[str, set[str]] = {}
     for event in events:
-        if (
-            relevant_event_types is not None
-            and event.event_type not in relevant_event_types
-        ):
+        if relevant_event_types is not None and event.event_type not in relevant_event_types:
             continue
         if event.user_id not in result:
             result[event.user_id] = set()

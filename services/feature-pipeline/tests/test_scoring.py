@@ -1,6 +1,6 @@
-import pytest
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timedelta, timezone
 
+import pytest
 from src.scoring import (
     compute_base_score,
     compute_decayed_score,
