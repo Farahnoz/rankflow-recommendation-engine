@@ -6,7 +6,6 @@ These tests require the full Docker Compose stack to be running.
 Run with: docker compose up -d && pytest tests/integration/ -v
 """
 
-import json
 import uuid
 import pytest
 import requests
@@ -45,13 +44,19 @@ class TestEventFlowIntegration:
     @pytest.fixture(autouse=True)
     def check_infra(self):
         try:
-            r = requests.get(f"{INGESTION_URL.replace('/api/v1/events', '/health')}", timeout=2)
+            r = requests.get(
+                f"{INGESTION_URL.replace('/api/v1/events', '/health')}", timeout=2
+            )
             assert r.status_code == 200
         except (requests.ConnectionError, AssertionError):
-            pytest.skip("Infrastructure not available. Start with: docker compose up -d")
+            pytest.skip(
+                "Infrastructure not available. Start with: docker compose up -d"
+            )
 
     def test_ingestion_api_health(self):
-        r = requests.get(f"{INGESTION_URL.replace('/api/v1/events', '/health')}", timeout=2)
+        r = requests.get(
+            f"{INGESTION_URL.replace('/api/v1/events', '/health')}", timeout=2
+        )
         assert r.status_code == 200
         data = r.json()
         assert data["status"] == "healthy"

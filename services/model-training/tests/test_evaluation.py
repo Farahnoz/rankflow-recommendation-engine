@@ -1,4 +1,3 @@
-
 import pytest
 
 from src.baselines import RandomBaseline, PopularityBaseline

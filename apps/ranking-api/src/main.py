@@ -24,7 +24,10 @@ from src.shadow import ShadowComparison, ShadowEvaluator
 
 import os
 
-DB_CONNECTION = os.getenv("RANKING_DB_CONNECTION", "postgresql+asyncpg://postgres:postgres@localhost:5432/rankflow")
+DB_CONNECTION = os.getenv(
+    "RANKING_DB_CONNECTION",
+    "postgresql+asyncpg://postgres:postgres@localhost:5432/rankflow",
+)
 REDIS_CONNECTION = os.getenv("RANKING_REDIS_CONNECTION", "localhost:6379")
 
 _popularity_service: Optional[PopularityService] = None
@@ -32,7 +35,11 @@ _model_loader: Optional[ModelLoader] = None
 _shadow_evaluator: Optional[ShadowEvaluator] = None
 _db_engine: Any = None
 
-SHADOW_MODEL_NAMES = ["logistic_regression", "gradient_boosting", "svd_collaborative_filtering"]
+SHADOW_MODEL_NAMES = [
+    "logistic_regression",
+    "gradient_boosting",
+    "svd_collaborative_filtering",
+]
 
 
 async def _persist_shadow_comparison(cmp: ShadowComparison):
@@ -192,7 +199,9 @@ async def metrics():
 async def get_popular(
     limit: int = Query(default=10, ge=1, le=100, description="Number of items"),
     skip_cache: bool = Query(default=False, description="Bypass Redis cache"),
-    user_id: Optional[str] = Query(default=None, description="User ID for personalized shadow"),
+    user_id: Optional[str] = Query(
+        default=None, description="User ID for personalized shadow"
+    ),
 ):
     if _popularity_service is None:
         raise HTTPException(
@@ -268,9 +277,7 @@ async def list_models():
     try:
         models = await _model_loader.list_available_models()
     except Exception as e:
-        raise HTTPException(
-            status_code=503, detail=f"Failed to list models: {e}"
-        )
+        raise HTTPException(status_code=503, detail=f"Failed to list models: {e}")
     return [ModelInfo(**m) for m in models]
 
 
@@ -289,9 +296,7 @@ async def list_model_versions(
     try:
         versions = await registry.list_versions(model_name)
     except Exception as e:
-        raise HTTPException(
-            status_code=503, detail=f"Failed to list versions: {e}"
-        )
+        raise HTTPException(status_code=503, detail=f"Failed to list versions: {e}")
     return [ModelVersionInfo(**v) for v in versions] if versions else []
 
 
@@ -340,9 +345,7 @@ async def activate_model_version(
     try:
         success = await registry.activate_version(model_name, version_tag)
     except Exception as e:
-        raise HTTPException(
-            status_code=503, detail=f"Failed to activate version: {e}"
-        )
+        raise HTTPException(status_code=503, detail=f"Failed to activate version: {e}")
     if not success:
         raise HTTPException(
             status_code=404,
@@ -370,18 +373,20 @@ async def get_evaluation_metrics(
 
     overall = _shadow_evaluator.get_aggregate_metrics(shadow_model=None)
     per_model = []
-    for name in (shadow_model or SHADOW_MODEL_NAMES):
+    for name in shadow_model or SHADOW_MODEL_NAMES:
         if shadow_model and name != shadow_model:
             continue
         metrics = _shadow_evaluator.get_aggregate_metrics(shadow_model=name)
-        per_model.append(ModelEvaluationMetrics(
-            model_name=name,
-            total_evaluations=metrics["total_evaluations"],
-            avg_overlap=metrics["avg_overlap"],
-            avg_latency_seconds=metrics["avg_latency_seconds"],
-            overlap_at_1_rate=metrics["overlap_at_1_rate"],
-            total_divergence=metrics["total_divergence"],
-        ))
+        per_model.append(
+            ModelEvaluationMetrics(
+                model_name=name,
+                total_evaluations=metrics["total_evaluations"],
+                avg_overlap=metrics["avg_overlap"],
+                avg_latency_seconds=metrics["avg_latency_seconds"],
+                overlap_at_1_rate=metrics["overlap_at_1_rate"],
+                total_divergence=metrics["total_divergence"],
+            )
+        )
 
     return DetailedEvaluationMetricsResponse(
         overall=EvaluationMetricsResponse(
@@ -397,8 +402,12 @@ async def get_evaluation_metrics(
     response_model=list[ShadowComparisonResponse],
 )
 async def get_recent_comparisons(
-    limit: int = Query(default=20, ge=1, le=200, description="Number of recent comparisons"),
-    shadow_model: Optional[str] = Query(default=None, description="Filter by shadow model name"),
+    limit: int = Query(
+        default=20, ge=1, le=200, description="Number of recent comparisons"
+    ),
+    shadow_model: Optional[str] = Query(
+        default=None, description="Filter by shadow model name"
+    ),
 ):
     if _shadow_evaluator is None:
         raise HTTPException(status_code=503, detail="Shadow evaluator not initialized")

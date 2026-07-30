@@ -17,7 +17,13 @@ def client():
 async def test_get_active_version_prefers_is_active(client):
     mock_row = MagicMock()
     mock_row.fetchone.return_value = (
-        2, "v2", "/path/to/v2.pkl", 0.5, 0.3, 0.4, datetime(2026, 7, 29, 12, 0, 0, tzinfo=timezone.utc),
+        2,
+        "v2",
+        "/path/to/v2.pkl",
+        0.5,
+        0.3,
+        0.4,
+        datetime(2026, 7, 29, 12, 0, 0, tzinfo=timezone.utc),
     )
     mock_session = AsyncMock()
     mock_session.execute.return_value = mock_row
@@ -52,8 +58,26 @@ async def test_get_active_version_none(client):
 @pytest.mark.asyncio
 async def test_list_versions_returns_all(client):
     mock_rows = [
-        (2, "v2", "/path/v2.pkl", 0.5, 0.3, 0.4, True, datetime(2026, 7, 29, 12, 0, 0, tzinfo=timezone.utc)),
-        (1, "v1", "/path/v1.pkl", 0.4, 0.2, 0.3, False, datetime(2026, 7, 28, 12, 0, 0, tzinfo=timezone.utc)),
+        (
+            2,
+            "v2",
+            "/path/v2.pkl",
+            0.5,
+            0.3,
+            0.4,
+            True,
+            datetime(2026, 7, 29, 12, 0, 0, tzinfo=timezone.utc),
+        ),
+        (
+            1,
+            "v1",
+            "/path/v1.pkl",
+            0.4,
+            0.2,
+            0.3,
+            False,
+            datetime(2026, 7, 28, 12, 0, 0, tzinfo=timezone.utc),
+        ),
     ]
     mock_result = MagicMock()
     mock_result.fetchall.return_value = mock_rows

@@ -102,7 +102,8 @@ class PopularityService:
 
         try:
             data = await call_with_circuit_breaker(
-                redis_circuit_breaker, _get,
+                redis_circuit_breaker,
+                _get,
                 fallback_name="cache_miss",
                 fallback_fn=_cache_miss,
             )
@@ -126,7 +127,8 @@ class PopularityService:
 
         try:
             await call_with_circuit_breaker(
-                redis_circuit_breaker, _setex,
+                redis_circuit_breaker,
+                _setex,
                 fallback_name="skip_cache_write",
                 fallback_fn=_noop,
             )
@@ -134,7 +136,6 @@ class PopularityService:
             logger.warning("cache_write_failed", error=str(e))
 
     async def _load_from_database(self, limit: int) -> list[dict[str, Any]]:
-
         async def _query():
             async with self._session_factory() as session:
                 result = await session.execute(
@@ -168,7 +169,8 @@ class PopularityService:
             return []
 
         return await call_with_circuit_breaker(
-            postgres_circuit_breaker, _query,
+            postgres_circuit_breaker,
+            _query,
             fallback_name="empty_result",
             fallback_fn=_empty,
         )
@@ -222,7 +224,8 @@ class PopularityService:
 
         try:
             result = await call_with_circuit_breaker(
-                redis_circuit_breaker, _hgetall,
+                redis_circuit_breaker,
+                _hgetall,
                 fallback_name="cache_miss",
                 fallback_fn=_miss,
             )
@@ -239,7 +242,6 @@ class PopularityService:
     async def _load_item_feature_from_db(
         self, item_id: str
     ) -> Optional[dict[str, Any]]:
-
         async def _query():
             async with self._session_factory() as session:
                 result = await session.execute(
@@ -270,7 +272,8 @@ class PopularityService:
             return None
 
         return await call_with_circuit_breaker(
-            postgres_circuit_breaker, _query,
+            postgres_circuit_breaker,
+            _query,
             fallback_name="not_found",
             fallback_fn=_not_found,
         )
@@ -289,7 +292,8 @@ class PopularityService:
 
         try:
             await call_with_circuit_breaker(
-                redis_circuit_breaker, _hset,
+                redis_circuit_breaker,
+                _hset,
                 fallback_name="skip_feature_cache_write",
                 fallback_fn=_noop,
             )
@@ -360,7 +364,8 @@ class PopularityService:
 
             try:
                 batch_result = await call_with_circuit_breaker(
-                    postgres_circuit_breaker, _batch_query,
+                    postgres_circuit_breaker,
+                    _batch_query,
                     fallback_name="empty_batch",
                     fallback_fn=_empty,
                 )

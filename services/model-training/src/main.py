@@ -47,7 +47,9 @@ def _db_connection() -> str:
 def load_events_from_db() -> list:
     db_connection = _db_connection()
     engine = create_async_engine(
-        db_connection, echo=False, pool_size=1,
+        db_connection,
+        echo=False,
+        pool_size=1,
         connect_args={"server_settings": {"statement_timeout": "30000"}},
     )
     sf = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
@@ -79,7 +81,9 @@ def load_events_from_db() -> list:
 def load_item_scores_from_db() -> dict[str, float]:
     db_connection = _db_connection()
     engine = create_async_engine(
-        db_connection, echo=False, pool_size=1,
+        db_connection,
+        echo=False,
+        pool_size=1,
         connect_args={"server_settings": {"statement_timeout": "30000"}},
     )
     sf = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
@@ -105,7 +109,9 @@ async def _save_model_to_registry(
     metrics: dict | None,
 ):
     engine = create_async_engine(
-        db_connection, echo=False, pool_size=1,
+        db_connection,
+        echo=False,
+        pool_size=1,
         connect_args={"server_settings": {"statement_timeout": "30000"}},
     )
     sf = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
@@ -123,7 +129,9 @@ async def _save_model_to_registry(
                 "recall": v.get("recall"),
                 "ndcg": v.get("ndcg"),
             }
-        await registry.save_version(model_id, version_tag, artifact_file, metrics=v_metrics)
+        await registry.save_version(
+            model_id, version_tag, artifact_file, metrics=v_metrics
+        )
         logger.info(
             "model_saved_to_registry",
             model_name=model_name,
@@ -154,7 +162,12 @@ def build_recommenders(
     pop_scores: dict[str, float],
 ) -> dict:
     events = [
-        Event(user_id=e["user_id"], item_id=e["item_id"], event_type=e["event_type"], timestamp=e["timestamp"])
+        Event(
+            user_id=e["user_id"],
+            item_id=e["item_id"],
+            event_type=e["event_type"],
+            timestamp=e["timestamp"],
+        )
         for e in train_events
     ]
 
@@ -251,7 +264,15 @@ def run_evaluation(
     else:
         pop_scores = load_item_scores_from_db()
 
-    dict_events = [{"user_id": e.user_id, "item_id": e.item_id, "event_type": e.event_type, "timestamp": e.timestamp} for e in split.train_events]
+    dict_events = [
+        {
+            "user_id": e.user_id,
+            "item_id": e.item_id,
+            "event_type": e.event_type,
+            "timestamp": e.timestamp,
+        }
+        for e in split.train_events
+    ]
 
     recommenders = build_recommenders(dict_events, pop_scores)
 
@@ -302,10 +323,14 @@ def _save_models_to_registry(recommenders: dict, results: dict):
             version_tag = generate_version_tag(model_name)
             metrics = _extract_best_k_metrics(results, model_name)
             asyncio.run(
-                _save_model_to_registry(db_conn, model_name, model_type, recommender, version_tag, metrics)
+                _save_model_to_registry(
+                    db_conn, model_name, model_type, recommender, version_tag, metrics
+                )
             )
         except Exception as e:
-            logger.warning("model_registry_save_failed", model_name=model_name, error=str(e))
+            logger.warning(
+                "model_registry_save_failed", model_name=model_name, error=str(e)
+            )
 
 
 def main():

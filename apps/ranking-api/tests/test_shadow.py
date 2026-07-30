@@ -38,9 +38,7 @@ async def test_configure_sets_defaults():
 async def test_traffic_fraction_blocks_all():
     ev = ShadowEvaluator()
     ev.configure(traffic_fraction=0.0)
-    results = await ev.evaluate(
-        primary_items=["a", "b"], user_id="user_1"
-    )
+    results = await ev.evaluate(primary_items=["a", "b"], user_id="user_1")
     assert results == []
 
 

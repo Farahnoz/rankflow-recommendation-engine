@@ -4,7 +4,9 @@ from pydantic import BaseModel, Field
 
 
 class BehavioralEvent(BaseModel):
-    event_id: str = Field(..., pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+    event_id: str = Field(
+        ..., pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    )
     schema_version: str = Field(default="1.0", pattern=r"^\d+\.\d+$")
     event_type: str = Field(..., max_length=64)
     occurred_at: datetime
@@ -15,7 +17,9 @@ class BehavioralEvent(BaseModel):
     item_id: Optional[str] = Field(None, max_length=64)
     source: str = Field(..., max_length=64)
     metadata: dict = Field(default_factory=dict)
-    correlation_id: Optional[str] = Field(None, pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+    correlation_id: Optional[str] = Field(
+        None, pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    )
 
     class Config:
         json_schema_extra = {
@@ -35,13 +39,15 @@ class BehavioralEvent(BaseModel):
         }
 
 
-VALID_EVENT_TYPES = frozenset({
-    "item_view",
-    "search",
-    "favorite",
-    "unfavorite",
-    "seller_contact",
-    "purchase",
-    "session_start",
-    "session_end",
-})
+VALID_EVENT_TYPES = frozenset(
+    {
+        "item_view",
+        "search",
+        "favorite",
+        "unfavorite",
+        "seller_contact",
+        "purchase",
+        "session_start",
+        "session_end",
+    }
+)

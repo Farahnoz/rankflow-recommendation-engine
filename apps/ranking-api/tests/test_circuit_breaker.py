@@ -111,6 +111,7 @@ async def test_half_open_recovers_on_success():
     assert cb.state == CircuitState.OPEN
 
     import asyncio
+
     await asyncio.sleep(0.02)
 
     async def succeed():
@@ -139,6 +140,7 @@ async def test_half_open_failure_reopens():
             await cb.call(fail)
 
     import asyncio
+
     await asyncio.sleep(0.02)
 
     with pytest.raises(ValueError):
@@ -164,6 +166,7 @@ async def test_half_open_success_closes():
             await cb.call(fail)
 
     import asyncio
+
     await asyncio.sleep(0.02)
 
     async def succeed():
@@ -215,6 +218,7 @@ async def test_half_open_failure_fallback():
             await cb.call(fail)
 
     import asyncio
+
     await asyncio.sleep(0.02)
 
     async def fallback():

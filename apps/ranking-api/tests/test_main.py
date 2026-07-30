@@ -104,6 +104,7 @@ def test_evaluation_metrics_with_shadow_evaluator(monkeypatch):
     )
 
     import src.main as main_module
+
     monkeypatch.setattr(main_module, "_shadow_evaluator", ev)
 
     r = client.get("/api/v1/evaluation/metrics")
@@ -127,6 +128,7 @@ def test_evaluation_comparisons_with_shadow_evaluator(monkeypatch):
     )
 
     import src.main as main_module
+
     monkeypatch.setattr(main_module, "_shadow_evaluator", ev)
 
     r = client.get("/api/v1/evaluation/comparisons?limit=5")
